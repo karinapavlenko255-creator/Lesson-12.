@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок № 12: Кадровий практикум для 3 курсу (12 балів)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Класичний діловий шрифт Times New Roman для всього практикуму */
+        * {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .step-pill {
+            transition: all 0.25s ease;
+        }
+        .fade-slide {
+            animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-indigo-50/40 to-amber-50/40 text-slate-900 min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-950">
+
+    <!-- Верхня панель з прогресом та оцінкою (12-бальна шкала) -->
+    <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold tracking-wide bg-indigo-900 text-white uppercase">
+                            Урок № 12 • ІІІ курс
+                        </span>
+                        <span class="text-sm font-semibold text-slate-600">
+                            Інтерактивний квест з кадрового діловодства
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1 leading-tight">
+                        Формування, ведення та зберігання особової справи працівника
+                    </h1>
+                </div>
+
+                <!-- Блок поточної оцінки (максимум 12 балів) -->
+                <div class="flex items-center gap-3 self-start sm:self-center">
+                    <div class="bg-gradient-to-r from-indigo-900 to-slate-800 text-white rounded-2xl px-4 py-2 shadow-sm border border-indigo-950">
+                        <div class="text-xs uppercase tracking-wider text-indigo-200">Оцінка за практикум</div>
+                        <div class="text-lg sm:text-xl font-bold leading-none mt-1">
+                            <span id="totalScore">0</span> <span class="text-sm font-normal text-indigo-200">/ 12 балів</span>
+                        </div>
+                    </div>
+                    <button onclick="resetAllExercises()" title="Почати спочатку / скинути для нової групи" class="p-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition shadow-xs" aria-label="Скинути все">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Смуга прогресу виконання етапів -->
+            <div class="mt-3.5">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                    <span id="progressLabel">Етап 1 із 6</span>
+                    <span id="progressPercent">Прогрес: 0%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-700 via-indigo-600 to-amber-500 transition-all duration-500" style="width: 16.66%"></div>
+                </div>
+            </div>
+
+            <!-- Покрокова навігація (6 етапів по 2 бали) -->
+            <nav class="mt-3 overflow-x-auto pb-1">
+                <div class="flex space-x-2 min-w-max" id="navTabs">
+                    <button onclick="switchTab(1)" id="tab-btn-1" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-indigo-900 text-white shadow-xs">
+                        Етап 1. Кейс: Перша робота (2 б.)
+                    </button>
+                    <button onclick="switchTab(2)" id="tab-btn-2" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        Етап 2. Сортувальник (2 б.)
+                    </button>
+                    <button onclick="switchTab(3)" id="tab-btn-3" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        Етап 3. Архівний маршрут (2 б.)
+                    </button>
+                    <button onclick="switchTab(4)" id="tab-btn-4" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        Етап 4. Редактор норм (2 б.)
+                    </button>
+                    <button onclick="switchTab(5)" id="tab-btn-5" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        Етап 5. Оформлення копії (2 б.)
+                    </button>
+                    <button onclick="switchTab(6)" id="tab-btn-6" class="step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        Етап 6. Бліц: Правда чи міф (2 б.)
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний контейнер завдань -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== ЕТАП 1: КЕЙС-ДЕТЕКТИВ (2 БАЛИ) ==================== -->
+        <section id="exercise-1" class="fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 1 із 6 • Аналіз реальної ситуації</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Кейс-детектив: Працевлаштування випускника коледжу</h2>
+                </div>
+                <span id="badge-1" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <div class="mt-5 bg-amber-50/80 border-l-4 border-amber-500 rounded-r-2xl p-4 sm:p-5 text-slate-900 leading-relaxed text-base sm:text-lg">
+                <p class="font-bold text-amber-950 mb-1">Ситуація у відділі кадрів:</p>
+                <p>
+                    «На роботу на посаду обліковця приймають 17-річного студента-випускника. Інспектор з кадрів усно домовився про графік роботи (без письмового трудового договору), прийняв копію ID-картки без витягу про місце проживання та РНОКПП, а до особової справи підшив наказ про щорічну відпустку наперед і особову картку форми № П-2. Наказ про догану іншому працівнику оформили “рішенням дисциплінарної комісії”, а справу звільненого торік працівника вирішили знищити, бо бракує місця в сейфі».
+                </p>
+            </div>
+
+            <p class="mt-5 text-base font-bold text-slate-700">
+                Позначте всі твердження, які правильно визначають порушення, допущені у цій ситуації (4 правильні позиції по 0,5 бала = 2 бали):
+            </p>
+
+            <div id="ex1-options" class="mt-4 space-y-3"></div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex1-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx1()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="switchTab(2)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-sm transition">
+                        Наступний етап →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЕТАП 2: СОРТУВАЛЬНИК ДОКУМЕНТІВ (2 БАЛИ) ==================== -->
+        <section id="exercise-2" class="hidden fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 2 із 6 • Класифікація кадрової документації</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Діловодчий сортувальник</h2>
+                </div>
+                <span id="badge-2" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <p class="mt-4 text-base text-slate-700">
+                Розподіліть 8 документів за правилами їх зберігання на підприємстві (кожний правильно визначений документ приносить 0,25 бала; максимум — 2 бали):
+            </p>
+
+            <div id="ex2-list" class="mt-5 space-y-3"></div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex2-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx2()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="switchTab(3)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-sm transition">
+                        Наступний етап →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЕТАП 3: АРХІВНИЙ МАРШРУТ (2 БАЛИ) ==================== -->
+        <section id="exercise-3" class="hidden fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 3 із 6 • Послідовність дій при звільненні</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Хронологія та архівний маршрут справи</h2>
+                </div>
+                <span id="badge-3" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <p class="mt-4 text-base text-slate-700">
+                Розташуйте етапи руху особової справи після звільнення працівника у правильній хронологічній послідовності від 1 до 5 за допомогою кнопок ▲ та ▼ (по 0,4 бала за кожну правильну позицію; максимум — 2 бали):
+            </p>
+
+            <div id="ex3-list" class="mt-5 space-y-3"></div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex3-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx3()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="switchTab(4)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-sm transition">
+                        Наступний етап →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЕТАП 4: РЕДАКТОР ТЕРМІНІВ (2 БАЛИ) ==================== -->
+        <section id="exercise-4" class="hidden fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 4 із 6 • Юридична грамотність</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Термінологічний редактор</h2>
+                </div>
+                <span id="badge-4" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <p class="mt-4 text-base text-slate-700">
+                У чернетках кадрових документів допущено застарілу термінологію та правові неточності. Оберіть коректний варіант формулювання для кожного фрагмента (по 0,5 бала за фрагмент; максимум — 2 бали):
+            </p>
+
+            <div id="ex4-list" class="mt-5 space-y-6"></div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex4-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx4()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="switchTab(5)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-sm transition">
+                        Наступний етап →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЕТАП 5: ОФОРМЛЕННЯ КОПІЇ ТА ОПИСУ (2 БАЛИ) ==================== -->
+        <section id="exercise-5" class="hidden fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 5 із 6 • Вимоги ДСТУ та архівних правил</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Практикум: Засвідчення копії та внутрішній опис</h2>
+                </div>
+                <span id="badge-5" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <p class="mt-4 text-base text-slate-700">
+                Випускник коледжу при працевлаштуванні надав оригінал диплома фахового молодшого бакалавра. Виконайте два завдання щодо оформлення копії та внесення її до справи (по 1 балу за завдання; максимум — 2 бали):
+            </p>
+
+            <!-- Частина 5.1 -->
+            <div class="mt-5 p-5 rounded-2xl border border-slate-200 bg-slate-50/80">
+                <h3 class="text-lg font-bold text-slate-900">Завдання 5.1. Оберіть правильний варіант напису про засвідчення копії диплома</h3>
+                <div id="ex5-part1" class="mt-3 space-y-2.5"></div>
+            </div>
+
+            <!-- Частина 5.2 -->
+            <div class="mt-5 p-5 rounded-2xl border border-slate-200 bg-slate-50/80">
+                <h3 class="text-lg font-bold text-slate-900">Завдання 5.2. Оберіть коректний запис для графи «Заголовок документа» у внутрішньому описі</h3>
+                <div id="ex5-part2" class="mt-3 space-y-2.5"></div>
+            </div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex5-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx5()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="switchTab(6)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-base shadow-sm transition">
+                        Наступний етап →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ЕТАП 6: ПРАВДА ЧИ МІФ (2 БАЛИ) ==================== -->
+        <section id="exercise-6" class="hidden fade-slide bg-white rounded-3xl border border-slate-200/90 shadow-md p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-indigo-800">Етап 6 із 6 • Фінальний бліц</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-0.5">Правда чи міф?</h2>
+                </div>
+                <span id="badge-6" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-900 border border-indigo-200">0 / 2 бали</span>
+            </div>
+
+            <p class="mt-4 text-base text-slate-700">
+                Оцініть 4 твердження щодо обліку, нумерації та зберігання особових справ працівників (по 0,5 бала за твердження; максимум — 2 бали):
+            </p>
+
+            <div id="ex6-list" class="mt-5 space-y-4"></div>
+
+            <div class="mt-7 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="ex6-feedback" class="text-base font-bold"></div>
+                <div class="flex gap-3">
+                    <button onclick="checkEx6()" class="px-5 py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base shadow-sm transition">
+                        Зафіксувати відповідь
+                    </button>
+                    <button onclick="showSummaryModal()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base shadow-sm transition">
+                        Отримати підсумкову оцінку
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Модальне вікно підсумкової оцінки за 12-бальною шкалою -->
+    <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 fade-slide">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-900 text-amber-400 flex items-center justify-center mx-auto mb-4 shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-900">Підсумок онлайн-практикуму</h3>
+                <p class="text-base text-slate-600 mt-1">Урок № 12 • Формування та зберігання особової справи</p>
+
+                <div class="my-5 p-5 rounded-2xl bg-gradient-to-r from-indigo-900 to-slate-800 text-white shadow-inner">
+                    <div class="text-xs uppercase tracking-widest text-indigo-200">Підсумковий бал (12-бальна шкала)</div>
+                    <div class="text-4xl font-bold text-amber-400 mt-1" id="modalScoreText">0 / 12</div>
+                    <div class="text-sm font-semibold text-slate-100 mt-2" id="modalGradeText">Рівень навчальних досягнень</div>
+                </div>
+
+                <div id="modalBreakdown" class="text-left text-sm space-y-1.5 text-slate-700 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200"></div>
+
+                <div class="flex gap-3">
+                    <button onclick="closeSummaryModal()" class="flex-1 py-3 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold text-base transition">
+                        Переглянути вправи
+                    </button>
+                    <button onclick="resetAllExercises(); closeSummaryModal();" class="flex-1 py-3 px-4 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white font-bold text-base transition">
+                        Пройти знову
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ДАНІ ДЛЯ 6 ЕТАПІВ (12 БАЛІВ ЗАГАЛОМ, БЕЗ ПІДКАЗОК) ====================
+
+        // Етап 1: Кейс-детектив (4 правильні варіанти по 0.5 б. = 2 бали)
+        const ex1Data = [
+            { id: 'c1', text: 'З неповнолітнім працівником (17 років) обов’язково укладається письмовий трудовий договір та проводиться попередній медичний огляд (ст. 24, 191 КЗпП України).', isCorrect: true },
+            { id: 'c2', text: 'Наказ про надання щорічної відпустки не підшивається до особової справи постійно, а формується в окрему справу за номенклатурою.', isCorrect: true },
+            { id: 'c3', text: 'Особова картка форми № П-2 зберігається окремо в картотеці, а не підшивається всередину особової справи.', isCorrect: true },
+            { id: 'c4', text: 'Дисциплінарне стягнення оголошується наказом (розпорядженням) роботодавця, а справу звільненого працівника заборонено знищувати (строк зберігання — 75 років).', isCorrect: true },
+            { id: 'c5', text: 'При працевлаштуванні випускника коледжу обов’язково вимагається характеристика від старости навчальної групи.', isCorrect: false },
+            { id: 'c6', text: 'РНОКПП (ідентифікаційний код) оформлюється працівнику лише після досягнення ним 21-річного віку.', isCorrect: false }
+        ];
+
+        // Етап 2: Сортувальник документів (8 позицій по 0.25 б. = 2 бали)
+        const ex2Data = [
+            { id: 's1', doc: 'Внутрішній опис документів особової справи', answer: 'case' },
+            { id: 's2', doc: 'Особова картка працівника (типова форма № П-2)', answer: 'separate' },
+            { id: 's3', doc: 'Письмовий трудовий договір', answer: 'conditional' },
+            { id: 's4', doc: 'Наказ про надання відпустки без збереження заробітної плати', answer: 'separate' },
+            { id: 's5', doc: 'Копія документа про РНОКПП (або відмітка в паспорті через релігійні переконання)', answer: 'case' },
+            { id: 's6', doc: 'Медичний висновок за результатами попереднього медогляду', answer: 'conditional' },
+            { id: 's7', doc: 'Розрахунково-платіжна відомість із нарахування заробітної плати', answer: 'separate' },
+            { id: 's8', doc: 'Заява працівника про прийняття на роботу', answer: 'case' }
+        ];
+
+        // Етап 3: Хронологія та архівний маршрут (5 позицій по 0.4 б. = 2 бали)
+        const ex3CorrectOrder = [
+            'Вилучення справи з картотеки чинних працівників після видання наказу про звільнення та долучення копії (витягу) цього наказу.',
+            'Поточне зберігання справи в кадровій службі протягом 2 років після закінчення діловодного року звільнення.',
+            'Підшивання справи на 4 проколи, оформлення підсумкового запису у внутрішньому описі та аркуша-засвідчувача.',
+            'Передача повністю оформленої справи до архіву підприємства за описом справ з кадрових питань (особового складу).',
+            'Зберігання справи в архіві протягом установленого законодавством строку (75 років).'
+        ];
+        let ex3CurrentOrder = [
+            ex3CorrectOrder[2],
+            ex3CorrectOrder[0],
+            ex3CorrectOrder[4],
+            ex3CorrectOrder[1],
+            ex3CorrectOrder[3]
+        ];
+
+        // Етап 4: Термінологічний редактор (4 фрагменти по 0.5 б. = 2 бали)
+        const ex4Data = [
+            {
+                id: 't1',
+                bad: '«Прийняти на роботу інваліда ІІІ групи, взяти ідентифікаційний код та перевести звільнених працівників до архіву».',
+                options: [
+                    '«Прийняти на роботу особу з інвалідністю ІІІ групи, отримати копію документа про РНОКПП (або відмітку в паспорті) та передати особові справи звільнених працівників до архіву».',
+                    '«Прийняти на роботу людину з інвалідністю, взяти податковий пароль та списати звільнених працівників в архів».',
+                    '«Прийняти інваліда ІІІ групи, оформити ІПН та відправити особові справи звільнених на утилізацію».'
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 't2',
+                bad: '«Особова справа працівника ведеться для нарахування заробітної плати та обліку річних відпусток».',
+                options: [
+                    '«Особова справа ведеться головним бухгалтером для розрахунку премій, лікарняних та податкових пільг».',
+                    '«Особова справа — це кадровий комплекс документів для обліку трудової діяльності та стажу, а нарахування зарплати й облік відпусток ведуться в інших облікових документах».',
+                    '«Особова справа потрібна виключно для фіксації графіка відпусток та табеля обліку робочого часу».'
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 't3',
+                bad: '«Долучити до особової справи рішення комісії про оголошення догани працівнику».',
+                options: [
+                    '«Долучити до особової справи протокол загальних зборів трудового колективу про стягнення».',
+                    '«Долучити до особової справи усне зауваження керівника відділу, зафіксоване в анкеті».',
+                    '«Долучити до особової справи копію наказу (розпорядження) керівника про накладення дисциплінарного стягнення відповідно до КЗпП України».'
+                ],
+                correctIndex: 2
+            },
+            {
+                id: 't4',
+                bad: '«Перевірити трудову книжку випускника коледжу, який уперше влаштовується на роботу, і залишити її на постійне зберігання в сейфі роботодавця».',
+                options: [
+                    '«Сформувати відомості про трудову діяльність у реєстрі застрахованих осіб (електронна трудова книжка), а паперову трудову книжку на вимогу працівника оформити та повернути йому на зберігання».',
+                    '«Вилучити електронний кабінет Пенсійного фонду та зберігати його пароль у особовій справі».',
+                    '«Заборонити випускнику заводити трудову книжку до досягнення 25-річного віку».'
+                ],
+                correctIndex: 0
+            }
+        ];
+
+        // Етап 5: Засвідчення копії та внутрішній опис (2 завдання по 1 б. = 2 бали)
+        const ex5Part1Options = [
+            { id: 'p1_1', text: 'Копія вірна. Кадровик Коваленко І. М.', isCorrect: false },
+            { id: 'p1_2', text: 'Згідно з оригіналом / Інспектор з кадрів / (підпис) / Ірина КОВАЛЕНКО / 03.12.2026', isCorrect: true },
+            { id: 'p1_3', text: 'Оригінал переглянуто, копія дійсна на території підприємства.', isCorrect: false }
+        ];
+
+        const ex5Part2Options = [
+            { id: 'p2_1', text: 'Документ про закінчення коледжу (ксерокопія)', isCorrect: false },
+            { id: 'p2_2', text: 'Копія диплома фахового молодшого бакалавра', isCorrect: true },
+            { id: 'p2_3', text: 'Папір про освіту без зазначення виду документа', isCorrect: false }
+        ];
+
+        // Етап 6: Правда чи міф (4 твердження по 0.5 б. = 2 бали)
+        const ex6Data = [
+            {
+                id: 'm1',
+                statement: 'Усі аркуші в особовій справі нумеруються кульковою ручкою з червоною або синьою пастою.',
+                isTrue: false
+            },
+            {
+                id: 'm2',
+                statement: 'Основний строк зберігання особових справ працівників за Переліком типових документів № 578/5 становить 75 років.',
+                isTrue: true
+            },
+            {
+                id: 'm3',
+                statement: 'У разі ліквідації підприємства особові справи працівників в упорядкованому стані підлягають передачі до державної архівної установи або трудового архіву.',
+                isTrue: true
+            },
+            {
+                id: 'm4',
+                statement: 'При поданні паспорта у формі ID-картки до особової справи не потрібно долучати витяг про місце реєстрації (проживання) особи.',
+                isTrue: false
+            }
+        ];
+
+        // Поточні та максимальні бали (всього 12 балів: 6 етапів по 2 бали)
+        const scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+        const completedSteps = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+        let currentStep = 1;
+
+        function formatScore(val) {
+            return Number.isInteger(val) ? val.toString() : val.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        // ==================== РЕНДЕРИНГ ІНТЕРФЕЙСУ ====================
+
+        function renderEx1() {
+            const container = document.getElementById('ex1-options');
+            container.innerHTML = ex1Data.map(item => `
+                <label id="label-${item.id}" class="flex items-start gap-3.5 p-4 rounded-2xl border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+                    <input type="checkbox" value="${item.id}" class="ex1-cb mt-1 h-4 w-4 rounded border-slate-400 text-indigo-900 focus:ring-indigo-800">
+                    <span class="text-base text-slate-900">${item.text}</span>
+                </label>
+            `).join('');
+        }
+
+        function renderEx2() {
+            const container = document.getElementById('ex2-list');
+            container.innerHTML = ex2Data.map((item, idx) => `
+                <div id="row-${item.id}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                    <div class="text-base font-medium text-slate-900">
+                        <span class="text-indigo-900 font-bold mr-2">${idx + 1}.</span>${item.doc}
+                    </div>
+                    <select id="sel-${item.id}" class="ex2-select sm:w-72 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-800 focus:border-indigo-800 focus:outline-none">
+                        <option value="">— Оберіть місце зберігання —</option>
+                        <option value="case">В особову справу працівника</option>
+                        <option value="separate">Окремо (картотека / інша справа)</option>
+                        <option value="conditional">Залежно від умов / категорії працівника</option>
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function renderEx3() {
+            const container = document.getElementById('ex3-list');
+            container.innerHTML = ex3CurrentOrder.map((text, idx) => `
+                <div id="ex3-item-${idx}" class="flex items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/80">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-900 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-xs">
+                            ${idx + 1}
+                        </span>
+                        <span class="text-base text-slate-900 font-medium">${text}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-1.5 shrink-0">
+                        <button type="button" onclick="moveEx3(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-800 font-bold transition" title="Підняти вище">
+                            ▲
+                        </button>
+                        <button type="button" onclick="moveEx3(${idx}, 1)" ${idx === ex3CurrentOrder.length - 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-30 text-slate-800 font-bold transition" title="Опустити нижче">
+                            ▼
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function moveEx3(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= ex3CurrentOrder.length) return;
+            const temp = ex3CurrentOrder[index];
+            ex3CurrentOrder[index] = ex3CurrentOrder[targetIndex];
+            ex3CurrentOrder[targetIndex] = temp;
+            renderEx3();
+        }
+
+        function renderEx4() {
+            const container = document.getElementById('ex4-list');
+            container.innerHTML = ex4Data.map((item, qIdx) => `
+                <div id="ex4-block-${item.id}" class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70">
+                    <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">Фрагмент № ${qIdx + 1} (чернетка з помилками):</div>
+                    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-base text-slate-900 font-medium mb-3.5">
+                        ${item.bad}
+                    </div>
+                    <div class="space-y-2.5">
+                        ${item.options.map((opt, optIdx) => `
+                            <label id="ex4-opt-${item.id}-${optIdx}" class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+                                <input type="radio" name="ex4-${item.id}" value="${optIdx}" class="mt-1 h-4 w-4 text-indigo-900 border-slate-400 focus:ring-indigo-800">
+                                <span class="text-base text-slate-800">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEx5() {
+            document.getElementById('ex5-part1').innerHTML = ex5Part1Options.map(opt => `
+                <label id="lbl-${opt.id}" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+                    <input type="radio" name="ex5_p1" value="${opt.id}" class="h-4 w-4 text-indigo-900 border-slate-400">
+                    <span class="text-base font-medium text-slate-900">${opt.text}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('ex5-part2').innerHTML = ex5Part2Options.map(opt => `
+                <label id="lbl-${opt.id}" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50/40 cursor-pointer transition">
+                    <input type="radio" name="ex5_p2" value="${opt.id}" class="h-4 w-4 text-indigo-900 border-slate-400">
+                    <span class="text-base font-medium text-slate-900">${opt.text}</span>
+                </label>
+            `).join('');
+        }
+
+        function renderEx6() {
+            const container = document.getElementById('ex6-list');
+            container.innerHTML = ex6Data.map((item, idx) => `
+                <div id="ex6-row-${item.id}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                    <div class="text-base font-medium text-slate-900">
+                        <span class="text-indigo-900 font-bold mr-2">${idx + 1}.</span>${item.statement}
+                    </div>
+                    <div class="flex gap-2.5 shrink-0">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ex6_${item.id}" value="true" class="peer sr-only">
+                            <div class="px-5 py-2 rounded-xl border border-slate-300 bg-white text-base font-bold text-slate-800 peer-checked:bg-indigo-900 peer-checked:text-white peer-checked:border-indigo-900 transition">
+                                Правда
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="ex6_${item.id}" value="false" class="peer sr-only">
+                            <div class="px-5 py-2 rounded-xl border border-slate-300 bg-white text-base font-bold text-slate-800 peer-checked:bg-indigo-900 peer-checked:text-white peer-checked:border-indigo-900 transition">
+                                Міф
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== ЛОГІКА ПЕРЕВІРКИ (ПО 2 БАЛИ ЗА ЕТАП = 12 БАЛІВ) ====================
+
+        function updateScoreDisplay(exNum) {
+            completedSteps[exNum] = true;
+            document.getElementById(`badge-${exNum}`).textContent = `${formatScore(scores[exNum])} / 2 бали`;
+            const total = Object.values(scores).reduce((a, b) => a + b, 0);
+            document.getElementById('totalScore').textContent = formatScore(total);
+
+            const doneCount = Object.values(completedSteps).filter(Boolean).length;
+            const pct = Math.round((doneCount / 6) * 100);
+            document.getElementById('progressPercent').textContent = `Виконано етапів: ${doneCount} із 6 (${pct}%)`;
+            updateNavPills(currentStep);
+        }
+
+        function checkEx1() {
+            const checkboxes = document.querySelectorAll('.ex1-cb');
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            checkboxes.forEach(cb => {
+                const item = ex1Data.find(x => x.id === cb.value);
+                const label = document.getElementById(`label-${item.id}`);
+                label.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+
+                if (cb.checked && item.isCorrect) {
+                    correctCount++;
+                    label.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else if (cb.checked && !item.isCorrect) {
+                    wrongCount++;
+                    label.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            const netCorrect = Math.max(0, correctCount - wrongCount);
+            scores[1] = netCorrect * 0.5;
+            updateScoreDisplay(1);
+
+            const fb = document.getElementById('ex1-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[1])} із 2 балів.`;
+            fb.className = scores[1] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        function checkEx2() {
+            let correctCount = 0;
+            ex2Data.forEach(item => {
+                const sel = document.getElementById(`sel-${item.id}`);
+                const row = document.getElementById(`row-${item.id}`);
+                row.classList.remove('border-emerald-500', 'bg-emerald-50/80', 'border-rose-500', 'bg-rose-50/80');
+
+                if (sel.value === item.answer) {
+                    correctCount++;
+                    row.classList.add('border-emerald-500', 'bg-emerald-50/80');
+                } else {
+                    row.classList.add('border-rose-500', 'bg-rose-50/80');
+                }
+            });
+
+            scores[2] = correctCount * 0.25;
+            updateScoreDisplay(2);
+
+            const fb = document.getElementById('ex2-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[2])} із 2 балів (${correctCount} із 8).`;
+            fb.className = scores[2] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        function checkEx3() {
+            let correctCount = 0;
+            ex3CurrentOrder.forEach((text, idx) => {
+                const el = document.getElementById(`ex3-item-${idx}`);
+                el.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                if (text === ex3CorrectOrder[idx]) {
+                    correctCount++;
+                    el.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    el.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            scores[3] = Number((correctCount * 0.4).toFixed(2));
+            updateScoreDisplay(3);
+
+            const fb = document.getElementById('ex3-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[3])} із 2 балів (${correctCount} із 5 позицій).`;
+            fb.className = scores[3] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        function checkEx4() {
+            let correctCount = 0;
+            ex4Data.forEach(item => {
+                const selected = document.querySelector(`input[name="ex4-${item.id}"]:checked`);
+                item.options.forEach((_, optIdx) => {
+                    const lbl = document.getElementById(`ex4-opt-${item.id}-${optIdx}`);
+                    lbl.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                });
+
+                if (selected) {
+                    const chosenIdx = parseInt(selected.value, 10);
+                    const chosenLbl = document.getElementById(`ex4-opt-${item.id}-${chosenIdx}`);
+                    if (chosenIdx === item.correctIndex) {
+                        correctCount++;
+                        chosenLbl.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        chosenLbl.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                }
+            });
+
+            scores[4] = correctCount * 0.5;
+            updateScoreDisplay(4);
+
+            const fb = document.getElementById('ex4-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[4])} із 2 балів (${correctCount} із 4).`;
+            fb.className = scores[4] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        function checkEx5() {
+            let earned = 0;
+
+            ex5Part1Options.forEach(o => {
+                document.getElementById(`lbl-${o.id}`).classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+            const sel1 = document.querySelector('input[name="ex5_p1"]:checked');
+            if (sel1) {
+                const opt1 = ex5Part1Options.find(o => o.id === sel1.value);
+                const lbl1 = document.getElementById(`lbl-${opt1.id}`);
+                if (opt1.isCorrect) {
+                    earned += 1;
+                    lbl1.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    lbl1.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            }
+
+            ex5Part2Options.forEach(o => {
+                document.getElementById(`lbl-${o.id}`).classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            });
+            const sel2 = document.querySelector('input[name="ex5_p2"]:checked');
+            if (sel2) {
+                const opt2 = ex5Part2Options.find(o => o.id === sel2.value);
+                const lbl2 = document.getElementById(`lbl-${opt2.id}`);
+                if (opt2.isCorrect) {
+                    earned += 1;
+                    lbl2.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    lbl2.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            }
+
+            scores[5] = earned;
+            updateScoreDisplay(5);
+
+            const fb = document.getElementById('ex5-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[5])} із 2 балів.`;
+            fb.className = scores[5] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        function checkEx6() {
+            let correctCount = 0;
+            ex6Data.forEach(item => {
+                const row = document.getElementById(`ex6-row-${item.id}`);
+                row.classList.remove('border-emerald-500', 'bg-emerald-50/80', 'border-rose-500', 'bg-rose-50/80');
+                const sel = document.querySelector(`input[name="ex6_${item.id}"]:checked`);
+                if (sel) {
+                    const userVal = sel.value === 'true';
+                    if (userVal === item.isTrue) {
+                        correctCount++;
+                        row.classList.add('border-emerald-500', 'bg-emerald-50/80');
+                    } else {
+                        row.classList.add('border-rose-500', 'bg-rose-50/80');
+                    }
+                }
+            });
+
+            scores[6] = correctCount * 0.5;
+            updateScoreDisplay(6);
+
+            const fb = document.getElementById('ex6-feedback');
+            fb.textContent = `Зараховано за етап: ${formatScore(scores[6])} із 2 балів (${correctCount} із 4).`;
+            fb.className = scores[6] === 2 ? 'text-base font-bold text-emerald-700' : 'text-base font-bold text-amber-800';
+        }
+
+        // ==================== НАВІГАЦІЯ ПОСЛІДОВНИМИ ЕТАПАМИ ====================
+
+        function updateNavPills(activeTab) {
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === activeTab) {
+                    btn.className = 'step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-indigo-900 text-white shadow-xs';
+                } else if (completedSteps[i]) {
+                    btn.className = 'step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200';
+                } else {
+                    btn.className = 'step-pill px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        }
+
+        function switchTab(tabNumber) {
+            currentStep = tabNumber;
+            for (let i = 1; i <= 6; i++) {
+                const section = document.getElementById(`exercise-${i}`);
+                if (i === tabNumber) {
+                    section.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
+            }
+            document.getElementById('progressLabel').textContent = `Етап ${tabNumber} із 6`;
+            document.getElementById('progressBar').style.width = `${(tabNumber / 6) * 100}%`;
+            updateNavPills(tabNumber);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showSummaryModal() {
+            const total = Number(Object.values(scores).reduce((a, b) => a + b, 0).toFixed(2));
+            const roundedGrade = Math.round(total);
+
+            document.getElementById('modalScoreText').textContent = `${formatScore(total)} / 12 балів`;
+
+            let level = 'Початковий рівень (1–3 бали) — варто повторно опрацювати конспект уроку';
+            if (roundedGrade >= 10) level = 'Високий рівень навчальних досягнень (10–12 балів)!';
+            else if (roundedGrade >= 7) level = 'Достатній рівень навчальних досягнень (7–9 балів)';
+            else if (roundedGrade >= 4) level = 'Середній рівень навчальних досягнень (4–6 балів)';
+
+            document.getElementById('modalGradeText').textContent = `${level} • Оцінка в журнал: ${roundedGrade}`;
+
+            const names = {
+                1: 'Етап 1. Кейс: Працевлаштування випускника',
+                2: 'Етап 2. Діловодчий сортувальник',
+                3: 'Етап 3. Архівний маршрут справи',
+                4: 'Етап 4. Термінологічний редактор',
+                5: 'Етап 5. Засвідчення копії та внутрішній опис',
+                6: 'Етап 6. Бліц: Правда чи міф?'
+            };
+
+            document.getElementById('modalBreakdown').innerHTML = Object.keys(scores).map(k => `
+                <div class="flex justify-between py-1 border-b border-slate-200 last:border-b-0">
+                    <span>${names[k]}</span>
+                    <span class="font-bold text-indigo-950">${formatScore(scores[k])} / 2 б.</span>
+                </div>
+            `).join('');
+
+            document.getElementById('summaryModal').classList.remove('hidden');
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summaryModal').classList.add('hidden');
+        }
+
+        function resetAllExercises() {
+            for (let i = 1; i <= 6; i++) {
+                scores[i] = 0;
+                completedSteps[i] = false;
+                document.getElementById(`badge-${i}`).textContent = '0 / 2 бали';
+                const fb = document.getElementById(`ex${i}-feedback`);
+                if (fb) fb.textContent = '';
+            }
+            document.getElementById('totalScore').textContent = '0';
+            document.getElementById('progressPercent').textContent = 'Виконано етапів: 0 із 6 (0%)';
+
+            ex3CurrentOrder = [
+                ex3CorrectOrder[2],
+                ex3CorrectOrder[0],
+                ex3CorrectOrder[4],
+                ex3CorrectOrder[1],
+                ex3CorrectOrder[3]
+            ];
+            renderEx1();
+            renderEx2();
+            renderEx3();
+            renderEx4();
+            renderEx5();
+            renderEx6();
+            switchTab(1);
+        }
+
+        window.onload = function() {
+            renderEx1();
+            renderEx2();
+            renderEx3();
+            renderEx4();
+            renderEx5();
+            renderEx6();
+        };
+    </script>
+</body>
+</html>
